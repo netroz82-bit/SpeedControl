@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="screen-orientation" content="landscape">
 <title>SpeedControl</title>
+<script>
+window.__scErr=[];window.onerror=function(m,u,l,c){try{window.__scErr.push(String(m)+' @'+l+':'+c)}catch(e){}};
+setTimeout(function(){if(window.__scOk)return;var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:99;background:#000;color:#ff8c1a;padding:16px;font:16px Arial;direction:ltr;word-break:break-all';d.textContent='SpeedControl could not start in this browser. '+window.__scErr.join(' | ')+' | '+navigator.userAgent;document.body.appendChild(d)},3000);
+</script>
 <style>
-:root{--cw:1vw;--ch:1vh}
+:root{--cw:1vw;--ch:1vh;--lamp:5.5vh}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 html,body{height:100%;background:#000;color:#ff8c1a;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
-#app{display:flex;position:relative;height:100%;flex-direction:column}
+#app{display:flex;position:relative;height:100%;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #main{flex:1;display:flex;min-height:0}
 .panel{width:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
 #digital{border-right:2px solid #2b1800}
@@ -28,14 +31,27 @@ html,body{height:100%;background:#000;color:#ff8c1a;font-family:Arial,Helvetica,
 #chkw{display:flex;align-items:center;cursor:pointer}
 #chk{width:var(--m7_5);height:var(--m7_5);accent-color:#ff8c1a;margin-left:calc(1.2*var(--cw))}
 #bar>*+*{margin-right:calc(5*var(--cw))}
-@media (orientation:portrait){#app{position:fixed;top:0;left:0;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}}
-#top{position:absolute;top:calc(1.5*var(--ch));right:calc(2*var(--cw));z-index:3;display:flex;align-items:center;direction:ltr;line-height:1}
-#gst{display:flex;align-items:center;font-size:var(--m6p5_3p6);font-weight:800;letter-spacing:.06em;color:#ff8c1a;margin-right:calc(3*var(--cw))}
-#lamp{display:block;width:calc(5.5*var(--ch));height:calc(5.5*var(--ch));border-radius:50%;margin-left:calc(1.2*var(--cw));background:#ef4444;box-shadow:0 0 10px #ef4444}
+@media (orientation:portrait){
+#main{flex-direction:column}
+.panel{width:100%;flex:1 1 0;min-height:0}
+#digital{border-right:0;border-bottom:2px solid #2b1800}
+#bar{height:calc(15*var(--ch));padding:0 calc(2*var(--cw))}
+#bar>*+*{margin-right:calc(3.5*var(--cw))}
+#unit{margin-top:calc(.6*var(--ch))}
+#pm button+button{margin-top:calc(.8*var(--ch))}
+#toast{top:calc(40*var(--ch))}
+}
+#top{position:absolute;top:calc(1.5*var(--ch));top:calc(1.5*var(--ch) + env(safe-area-inset-top,0px));left:calc(2*var(--cw));left:calc(2*var(--cw) + env(safe-area-inset-left,0px));right:calc(2*var(--cw));right:calc(2*var(--cw) + env(safe-area-inset-right,0px));z-index:3;display:flex;align-items:center;justify-content:space-between;direction:ltr;line-height:1;pointer-events:none}
+#gst{display:flex;align-items:center;font-size:var(--m6p5_3p6);font-weight:800;letter-spacing:.06em;color:#ff8c1a;pointer-events:auto;padding:6px 14px 6px 0;margin:-6px 0}
+#gerr{margin-left:calc(1.2*var(--cw));font-size:.7em;color:#ff6b5a}
+#lamp{display:block;width:var(--lamp);height:var(--lamp);border-radius:50%;margin-left:calc(1.2*var(--cw));background:#ef4444;box-shadow:0 0 10px #ef4444}
 #lamp.g{background:#22c55e;box-shadow:0 0 12px #22c55e}
 #lamp.y{background:#facc15;box-shadow:0 0 12px #facc15}
 #clk{font-size:var(--m9_5);font-weight:800;font-variant-numeric:tabular-nums;color:#ff8c1a;letter-spacing:.04em}
 #toast{position:absolute;left:50%;top:calc(46*var(--ch));z-index:6;transform:translateX(-50%);opacity:0;pointer-events:none;direction:rtl;white-space:nowrap;background:rgba(20,12,4,.92);border:2px solid #ff8c1a;border-radius:12px;color:#ffb066;font-weight:700;font-size:var(--m6_3p4);padding:calc(1.6*var(--ch)) calc(3*var(--cw))}
+#diag{display:none;position:absolute;left:0;top:0;right:0;bottom:0;z-index:9;background:rgba(0,0,0,.95);color:#ffb066;padding:2% 3%;overflow:auto;direction:ltr;font-size:14px;font-size:max(12px,var(--mdiag));user-select:text;-webkit-user-select:text}
+#diag pre{white-space:pre-wrap;word-break:break-all;font-family:monospace}
+#diag button{margin:12px 10px 0 0;padding:.5em 1.2em;font-size:inherit;font-weight:700;background:#ff8c1a;color:#000;border:0;border-radius:8px}
 #toast.on{animation:tf 1s linear forwards}
 @keyframes tf{0%{opacity:1}60%{opacity:1}100%{opacity:0}}
 #main.pulse .panel{background:#5a0f08}
@@ -45,7 +61,7 @@ html,body{height:100%;background:#000;color:#ff8c1a;font-family:Arial,Helvetica,
 </head>
 <body>
 <div id="app">
-  <div id="top"><div id="gst">GPS<i id="lamp" class="r"></i></div><div id="clk">--:--</div></div>
+  <div id="top"><div id="gst">GPS<i id="lamp" class="r"></i><span id="gerr"></span></div><div id="clk">--:--</div></div>
   <div id="main">
     <div class="panel" id="digital">
       <div id="num">0</div>
@@ -60,23 +76,26 @@ html,body{height:100%;background:#000;color:#ff8c1a;font-family:Arial,Helvetica,
     <label id="chkw"><input type="checkbox" id="chk" checked><span class="lb">هشدار صوتی</span></label>
   </div>
   <div id="toast">خطا در اتصال GPS</div>
+  <div id="diag"><pre id="dtx"></pre><button id="dretry">Retry GPS</button><button id="dclose">Close</button></div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-const MM=[[42,24,'42_24'],[7,4,'7_4'],[5.4,3.2,'5p4_3p2'],[15,9,'15_9'],[16,12,'16_12'],[8,5.5,'8_5p5'],[7,5,'7_5'],[6.5,3.6,'6p5_3p6'],[9,5,'9_5'],[6,3.4,'6_3p4']];
+window.__scOk=1;
+const MM=[[42,24,'42_24'],[7,4,'7_4'],[5.4,3.2,'5p4_3p2'],[15,9,'15_9'],[16,12,'16_12'],[8,5.5,'8_5p5'],[7,5,'7_5'],[6.5,3.6,'6p5_3p6'],[9,5,'9_5'],[6,3.4,'6_3p4'],[2.4,1.9,'diag']];
+const MP=[[20,46,'42_24'],[3.2,6,'7_4'],[99,3.9,'5p4_3p2'],[99,9.2,'15_9'],[99,13.5,'16_12'],[99,7.5,'8_5p5'],[99,5.2,'7_5'],[99,4.2,'6p5_3p6'],[99,5.2,'9_5'],[99,4.4,'6_3p4'],[99,3.4,'diag']];
 function fit(){
   const W=innerWidth||document.documentElement.clientWidth,H=innerHeight||document.documentElement.clientHeight;
   if(!W||!H)return;
-  const r=document.documentElement.style,cw=Math.max(W,H)/100,ch=Math.min(W,H)/100;
-  r.setProperty('--cw',cw+'px');r.setProperty('--ch',ch+'px');
-  MM.forEach(a=>r.setProperty('--m'+a[2],Math.min(a[0]*ch,a[1]*cw)+'px'));
+  const P=H>=W,r=document.documentElement.style,cw=W/100,ch=H/100;
+  r.setProperty('--cw',cw+'px');r.setProperty('--ch',ch+'px');r.setProperty('--lamp',(P?3.4*cw:5.5*ch)+'px');
+  (P?MP:MM).forEach(a=>r.setProperty('--m'+a[2],Math.min(a[0]*ch,a[1]*cw)+'px'));
 }
 fit();setTimeout(fit,300);setTimeout(fit,1500);addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
 function tick(){const d=new Date(Date.now()+12600000),p=n=>(n<10?'0':'')+n;$('clk').textContent=p(d.getUTCHours())+':'+p(d.getUTCMinutes())}
 tick();setInterval(tick,1000);
 const C=200,R=175,A0=135,SW=270;
-let limit=120,alarmOn=true,target=0,shown=0,lastFix=0,prev=null,lastBeep=-1e9,ac=null,watchId=null,lost=false,gpsT=0,polling=false,T0=performance.now();
+let limit=120,alarmOn=true,target=0,shown=0,lastFix=0,prev=null,lastBeep=-1e9,ac=null,watchId=null,gpsT=0,polling=false,T0=performance.now();
 try{const s=localStorage.getItem('sc_lim');if(s)limit=Math.min(200,Math.max(5,parseInt(s)||120));const a=localStorage.getItem('sc_alarm');if(a!==null)alarmOn=a==='1'}catch(e){}
 
 const ang=v=>A0+v/200*SW;
@@ -126,56 +145,110 @@ let pulseT=0;
 function pulse(ms){const m=$('main');m.classList.add('pulse');clearTimeout(pulseT);pulseT=setTimeout(()=>m.classList.remove('pulse'),ms)}
 
 // GPS
-let accur=0,errAt=0,toastAt=-1e9,restartAt=0,tries=0,hi=true,pollAt=0;
+let accur=0,errAt=0,errCode=0,errMsg='',denied=false,toastAt=-1e9,tries=0,hi=true,pollAt=0,nW=0,nP=0,nE=0,nC=0,nPT=0,gap=0,capW=null,nat='idle (starts after 20 s without a fix)',perm='n/a';
+const TM={1:'دسترسی به موقعیت مکانی رد شده',2:'GPS دستگاه موقعیت نمی‌دهد',3:'پاسخ GPS نرسید'};
 // green = connected, yellow = weak (slow updates / poor accuracy), red = no GPS
+// The lamp follows the age of the last fix; a stray error does not turn it red (except "permission denied").
+function stale(){return Math.min(20000,Math.max(8000,gap*3))} // how long a fix stays 'fresh' (follows the real fix interval)
 function gpsState(){
-  if(!lastFix||errAt>lastFix)return'r';
+  if(!lastFix||(denied&&errAt>lastFix))return'r';
   const a=performance.now()-lastFix;
-  if(a>25000)return'r';
-  if(a>8000||accur>60)return'y';
+  if(a>Math.max(25000,stale()*2))return'r';
+  if(a>stale()||accur>60)return'y';
   return'g';
 }
-function lamp(){const l=$('lamp'),st=gpsState();if(l.className!==st)l.className=st;return st}
+function lamp(){const l=$('lamp'),st=gpsState();if(l.className!==st)l.className=st;$('gerr').textContent=st==='g'?'':(errCode?'E'+errCode:'…');return st}
 function toast(){ // 1-second self-fading notice, at most once per 30 s
   const n=performance.now();if(n-toastAt<30000)return;toastAt=n;
-  const e=$('toast');e.className='';void e.offsetWidth;e.className='on';
+  const e=$('toast');e.textContent=(TM[errCode]||(errCode?'خطا در اتصال GPS':'GPS در حال جستجو…'))+(errCode?' ('+errCode+')':'');
+  e.className='';void e.offsetWidth;e.className='on';
 }
 function hav(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2),h=x*x+Math.cos(a*r)*Math.cos(c*r)*y*y;return 12742000*Math.asin(Math.sqrt(h))}
 function onPos(p){
-  const c=p.coords;let v=c.speed;
-  if(v==null||isNaN(v)){
-    v=0;
-    if(prev&&(c.accuracy||0)<80){const dt=(p.timestamp-prev.t)/1000;if(dt>0)v=hav(prev.la,prev.lo,c.latitude,c.longitude)/dt}
-  }
-  prev={la:c.latitude,lo:c.longitude,t:p.timestamp};
-  let k=v*3.6;if(k<2)k=0;
-  target=Math.min(200,k);
-  accur=c.accuracy||0;lastFix=performance.now();lost=false;tries=0;lamp();
+  const t0=lastFix;lastFix=performance.now();denied=false;tries=0;
+  if(t0){const d=Math.min(lastFix-t0,60000);gap=gap?gap*.7+d*.3:d} // any callback = receiver alive; mark it first so nothing below can keep the lamp red
+  try{
+    const c=p.coords||{};let v=c.speed;
+    if(v==null||isNaN(v)){
+      v=0;
+      if(prev&&(c.accuracy||0)<80){const dt=(p.timestamp-prev.t)/1000;if(dt>0)v=hav(prev.la,prev.lo,c.latitude,c.longitude)/dt}
+    }
+    prev={la:c.latitude,lo:c.longitude,t:p.timestamp};
+    let k=v*3.6;if(k<2)k=0;
+    target=Math.min(200,k);
+    accur=c.accuracy||0;
+  }catch(e){}
+  lamp();
 }
-function onErr(e){errAt=performance.now();lost=true;lamp();toast()}
+function onErr(e){errAt=performance.now();errCode=(e&&e.code)||0;errMsg=(e&&e.message)||'';nE++;denied=errCode===1;if(lamp()==='r')toast()}
 function startGps(){
-  if(!navigator.geolocation){errAt=performance.now();lamp();return}
+  if(!navigator.geolocation){errAt=performance.now();errMsg='navigator.geolocation missing';lamp();return}
   gpsT=performance.now();
   try{if(watchId!==null)navigator.geolocation.clearWatch(watchId)}catch(e){}
-  hi=tries%3!==2;tries++; // after two failed high-accuracy tries, one normal-accuracy try
-  try{watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:hi,maximumAge:0})}catch(e){onErr({code:0})}
+  hi=tries%2===0;tries++; // no fix yet: alternate high-accuracy (GPS chip) and normal-accuracy attempts
+  try{watchId=navigator.geolocation.watchPosition(p=>{nW++;onPos(p)},onErr,{enableHighAccuracy:hi,maximumAge:0})}catch(e){onErr({code:0,message:String(e)})}
 }
-function poll(){ // heartbeat for receivers that stay silent while standing still
+function poll(){ // slow heartbeat while the watch is silent; its timeouts are only counted, not shown as errors
   const n=performance.now();
-  if(polling||!navigator.geolocation||n-lastFix<4000||n-pollAt<6000)return;
-  polling=true;pollAt=n;setTimeout(()=>{polling=false},16000);
-  try{navigator.geolocation.getCurrentPosition(p=>{polling=false;onPos(p)},()=>{polling=false},{enableHighAccuracy:hi,maximumAge:5000,timeout:15000})}catch(e){polling=false}
+  if(polling||!navigator.geolocation||n<20000||n-lastFix<20000||n-pollAt<50000)return;
+  polling=true;pollAt=n;setTimeout(()=>{polling=false},46000);
+  try{navigator.geolocation.getCurrentPosition(p=>{polling=false;nP++;onPos(p)},e=>{polling=false;if(e&&e.code===1)onErr(e);else nPT++},{enableHighAccuracy:hi,maximumAge:5000,timeout:45000})}catch(e){polling=false}
 }
+function capG(){try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Geolocation}catch(e){}}
+function startNative(){ // fallback: native Geolocation plugin (asks the Android location service directly, not through the WebView)
+  const G=capG();if(capW!==null||!G||!G.watchPosition)return;
+  capW=0;nat='starting';
+  const run=()=>{try{
+    const r=G.watchPosition({enableHighAccuracy:true,timeout:1000,maximumAge:0,interval:1000,minimumUpdateInterval:1000},(p,err)=>{
+      if(p){nat='ok';nC++;onPos(p)}else if(err){nat='error '+(err.code||'')+' '+(err.message||'')}
+    });
+    if(r&&r.then)r.then(id=>{capW=id},e=>{nat='error '+e})
+  }catch(e){nat='error '+e}};
+  try{const q=G.requestPermissions&&G.requestPermissions();if(q&&q.then)q.then(run,run);else run()}catch(e){run()}
+}
+function bridge(){ // lists location-related names of the APK's native bridges (for diagnosis)
+  const o=[];
+  ['Capacitor','WebToApk','AppMint','Android','AndroidBridge'].forEach(k=>{try{
+    const v=window[k];if(!v)return;
+    let m=[];try{m=Object.getOwnPropertyNames(v)}catch(e){}
+    if(!m.length){try{for(const x in v)m.push(x)}catch(e){}}
+    if(k==='Capacitor'&&v.Plugins){try{m=m.concat(Object.keys(v.Plugins).map(x=>'Plugin:'+x))}catch(e){}}
+    o.push(k+'('+m.length+'): '+m.filter(x=>/loc|gps|geo|pos|nmea|sens|plugin/i.test(x)).join(','));
+  }catch(e){}});
+  return o.join(' | ')||'none';
+}
+const dg=$('diag');
+function diag(){
+  const n=performance.now();
+  $('dtx').textContent=['GPS DIAGNOSTICS',
+   'secure context: '+window.isSecureContext+'   protocol: '+location.protocol,
+   'geolocation API: '+(navigator.geolocation?'yes':'NO')+'   permission: '+perm,
+   'mode: '+(hi?'high':'normal')+'   restarts: '+tries+'   lamp: '+gpsState(),
+   'uptime: '+Math.round((n-T0)/1000)+' s   fixes watch/poll/native: '+nW+'/'+nP+'/'+nC+'   poll timeouts: '+nPT+'   errors: '+nE,
+   'native Geolocation plugin: '+(capG()?nat:'not in this APK')+'   avg fix interval: '+(gap?(gap/1000).toFixed(1)+' s':'n/a'),
+   'bridge: '+bridge(),
+   'last error: '+(errCode?errCode+' '+errMsg:'none'),
+   'last fix: '+(lastFix?Math.round((n-lastFix)/1000)+' s ago, accuracy '+Math.round(accur)+' m':'never'),
+   'JS errors: '+((window.__scErr||[]).join(' | ')||'none'),
+   navigator.userAgent].join('\n');
+}
+$('gst').onclick=()=>{dg.style.display='block';diag()};
+$('dclose').onclick=()=>{dg.style.display='none'};
+$('dretry').onclick=()=>{tries=0;denied=false;startGps();capW=null;startNative()};
+try{navigator.permissions.query({name:'geolocation'}).then(r=>{perm=r.state;r.onchange=()=>{perm=r.state}}).catch(()=>{})}catch(e){}
 function gpsTick(){ // every second: update lamp, retry silently, notice if still down
-  const n=performance.now(),st=lamp(),quiet=n-Math.max(lastFix,T0);
-  if(st==='r'&&quiet>15000)toast();
-  if((lost||quiet>20000)&&n>=restartAt){restartAt=n+(lost?10000:25000);lost=false;startGps()}
+  const n=performance.now(),st=lamp(),since=n-Math.max(lastFix,gpsT);
+  if(st==='r'&&n-Math.max(lastFix,T0)>15000)toast();
+  // keep ONE watch alive (restarting it stops the receiver and a cold start can take minutes); switch accuracy only after a long silence, retry quickly after "permission denied"
+  if(denied?n-gpsT>10000:since>(hi?(lastFix?90000:180000):60000))startGps();
+  if(n-Math.max(lastFix,T0)>10000)startNative();
   poll();
+  if(dg.style.display==='block')diag();
 }
 
 // main loop
 function frame(t){
-  if(lastFix&&t-lastFix>8000)target=0;
+  if(lastFix&&t-lastFix>stale())target=0;
   shown+=(target-shown)*.12;
   if(Math.abs(target-shown)<.05)shown=target;
   const v=Math.min(200,shown),r=Math.round(v);
@@ -194,11 +267,10 @@ requestAnimationFrame(frame);
 function unlock(){
   if(!lastFix)startGps();
   try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
+  try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
 }
 let unlocked=false;
 ['pointerdown','touchstart','mousedown','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(unlocked)return;unlocked=true;unlock()},true));
-try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
 try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
 setInterval(gpsTick,1000);
 startGps();
